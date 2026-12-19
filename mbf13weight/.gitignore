@@ -1,0 +1,10 @@
+sort
+gen/main
+old/external_sort
+external_sort
+gen/data/
+*.bin
+*.out
+*.class
+out/
+.idea/
