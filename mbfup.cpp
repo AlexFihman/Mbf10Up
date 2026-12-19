@@ -4,6 +4,8 @@
 #include <iostream>
 #include <math.h>
 #include <random>
+#include <thread>
+
 #include "mbf16c.h"
 #include "uMbfObj.h"
 #include "time_ms.h"
@@ -11,21 +13,22 @@
 
 using namespace std;
 
-int main(int argc, char** argv)
-{
-	int loops = 10000;
-	int seed = 1;
-	if (argc > 1) seed = atoi(argv[1]);
-	cout << "seed =" << seed << endl;
-	mt.seed(seed);
+const int loops = 100;
 
-	start();
+void thread_task(int seed) {
+	cout << "seed =" << seed << endl;
+	mt19937* mt1 = new mt19937();
+	mt1->seed(seed);
+
+	mt19937* mt2 = new mt19937();
+	mt2->seed(seed);
+
 	std::cout.precision(15);
 	static int c1 = DIMENSION >> 1;
 	static int c2 = DIMENSION - c1;
 	static int c3 = leveldepth[c1];
-	static TMbfObj mbfObj1;
-	static TMbfObj mbfObj2;
+	static TMbfObj mbfObj1(mt1);
+	static TMbfObj mbfObj2(mt2);
 
 	long double sum = 0;
 	long double sums = 0;
@@ -60,5 +63,23 @@ int main(int argc, char** argv)
 	cout << "avg:  " << avg << endl;
 	cout << "std.dev:  " << stddev << endl;
 	cout << "runtime: " << (t1-t0) << endl;
+}
+
+int main(int argc, char** argv)
+{
+	start();
+	int seed = 1;
+	if (argc > 1) seed = atoi(argv[1]);
+
+	int nthread = 2;
+
+	thread** threads = new thread*[nthread];
+	for (int i=0; i<nthread; i++) {
+		threads[i] = new thread(thread_task, seed+i);
+	}
+	for (int i=0; i<nthread; i++) {
+		threads[i]->join();
+	}
+
 	return 0;
 }

@@ -3,19 +3,23 @@
 #include <random>
 #include "mbf16c.h"
 
-extern std::mt19937 mt;
+using namespace std;
 
 class TFastList{
+private:
+	mt19937* mt;
+	uint32_t max_value;
+	std::uniform_int_distribution<uint32_t> dist;
 public:
-	TFastList();
-	int           Count;
-	int  Arr[NUM_BITS];
-	int  Items[NUM_BITS];
+	TFastList(mt19937* mt1);
+	~TFastList();
+	int  Count;
+	int*  Arr;
+	int*  Items;
 
 	void  Add(int i);
 	void  Delete(int i);
 	void  Clear();
-	int  RandItem();
-	void  Assign(TFastList* lst);
+	int   RandItem();
 };
 #endif
